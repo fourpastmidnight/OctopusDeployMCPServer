@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "OctopusDeployMCP.Server": {
+      "commandName": "Project"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  }
+}

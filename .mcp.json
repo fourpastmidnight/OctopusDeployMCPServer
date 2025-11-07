@@ -1,0 +1,14 @@
+{
+  "inputs": [],
+  "servers": {
+    "OctopusDeployMCPServer": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "R:\\CTD\\git\\OctopusDeployMCPServer\\src\\OctopusDeployMCPServer\\OctopusDeployMCPServer.csproj"
+      ]
+    }
+  }
+}

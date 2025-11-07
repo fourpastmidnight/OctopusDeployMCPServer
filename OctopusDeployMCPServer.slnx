@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".mcp.json" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/OctopusDeployMCPServer/OctopusDeployMCPServer.csproj" />
+  </Folder>
+</Solution>
