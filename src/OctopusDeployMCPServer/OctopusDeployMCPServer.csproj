@@ -42,4 +42,19 @@
     <EditorConfigFiles Remove="R:\CTD\git\OctopusDeployMCPServer\src\OctopusDeployMCPServer\.editorconfig" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Update="CommandLine\Properties\Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="CommandLine\Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+
 </Project>
