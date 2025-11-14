@@ -8,13 +8,13 @@ namespace OctopusDeployMCPServer.CommandLine.Help;
 /// <summary>
 /// Supports formatting command line help.
 /// </summary>
-public class HelpContext
+public class HelpContext<T> where T: IHelpBuilder
 {
     /// <param name="helpBuilder">The current help builder.</param>
     /// <param name="command">The command for which help is being formatted.</param>
     /// <param name="output">A text writer to write output to.</param>
     public HelpContext(
-        HelpBuilder helpBuilder,
+        T helpBuilder,
         Command command,
         TextWriter output)
     {
@@ -26,7 +26,7 @@ public class HelpContext
     /// <summary>
     /// The help builder for the current operation.
     /// </summary>
-    public HelpBuilder HelpBuilder { get; }
+    public T HelpBuilder { get; }
 
     /// <summary>
     /// The command for which help is being formatted.

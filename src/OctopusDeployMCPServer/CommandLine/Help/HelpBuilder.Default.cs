@@ -171,7 +171,7 @@ public partial class HelpBuilder
         /// <summary>
         /// Gets the default sections to be written for command line help.
         /// </summary>
-        public static IEnumerable<Func<HelpContext, bool>> GetLayout()
+        public static IEnumerable<Func<HelpContext<HelpBuilder>, bool>> GetLayout()
         {
             yield return SynopsisSection();
             yield return CommandUsageSection();
@@ -184,7 +184,7 @@ public partial class HelpBuilder
         /// <summary>
         /// Writes a help section describing a command's synopsis.
         /// </summary>
-        public static Func<HelpContext, bool> SynopsisSection() =>
+        public static Func<HelpContext<HelpBuilder>, bool> SynopsisSection() =>
             ctx =>
             {
                 ctx.HelpBuilder.WriteHeading(LocalizationResources.HelpDescriptionTitle(), ctx.Command.Description, ctx.Output);
@@ -194,7 +194,7 @@ public partial class HelpBuilder
         /// <summary>
         /// Writes a help section describing a command's usage.
         /// </summary>
-        public static Func<HelpContext, bool> CommandUsageSection() =>
+        public static Func<HelpContext<HelpBuilder>, bool> CommandUsageSection() =>
             ctx =>
             {
                 ctx.HelpBuilder.WriteHeading(LocalizationResources.HelpUsageTitle(), ctx.HelpBuilder.GetUsage(ctx.Command), ctx.Output);
@@ -204,7 +204,7 @@ public partial class HelpBuilder
         ///  <summary>
         /// Writes a help section describing a command's arguments.
         ///  </summary>
-        public static Func<HelpContext, bool> CommandArgumentsSection() =>
+        public static Func<HelpContext<HelpBuilder>, bool> CommandArgumentsSection() =>
             ctx =>
             {
                 TwoColumnHelpRow[] commandArguments = ctx.HelpBuilder.GetCommandArgumentRows(ctx.Command, ctx).ToArray();
@@ -222,13 +222,13 @@ public partial class HelpBuilder
         ///  <summary>
         /// Writes a help section describing a command's subcommands.
         ///  </summary>
-        public static Func<HelpContext, bool> SubcommandsSection() =>
+        public static Func<HelpContext<HelpBuilder>, bool> SubcommandsSection() =>
             ctx => ctx.HelpBuilder.WriteSubcommands(ctx);
 
         ///  <summary>
         /// Writes a help section describing a command's options.
         ///  </summary>
-        public static Func<HelpContext, bool> OptionsSection() =>
+        public static Func<HelpContext<HelpBuilder>, bool> OptionsSection() =>
             ctx =>
             {
                 List<TwoColumnHelpRow> optionRows = new();
@@ -289,7 +289,7 @@ public partial class HelpBuilder
         ///  <summary>
         /// Writes a help section describing a command's additional arguments, typically shown only when <see cref="Command.TreatUnmatchedTokensAsErrors"/> is set to <see langword="true"/>.
         ///  </summary>
-        public static Func<HelpContext, bool> AdditionalArgumentsSection() =>
+        public static Func<HelpContext<HelpBuilder>, bool> AdditionalArgumentsSection() =>
             ctx => ctx.HelpBuilder.WriteAdditionalArguments(ctx);
     }
 }
