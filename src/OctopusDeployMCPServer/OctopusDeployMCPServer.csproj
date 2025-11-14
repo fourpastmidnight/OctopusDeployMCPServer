@@ -10,7 +10,10 @@
     <AssemblyName>octopusmcpserver</AssemblyName>
     <AssemblyDescription>Implements a Model Context Protocol (MCP) server that interoperates with Octopus Deploy.</AssemblyDescription>
     <Copyright>© 2025 Craig E. Shea. All rights reserved.</Copyright>
+    <AssemblyTitle>Octopus Deploy MCP Server</AssemblyTitle>
   </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'" />
 
   <ItemGroup>
     <PackageReference Include="AsyncFixer" Version="1.6.0">
