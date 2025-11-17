@@ -13,7 +13,7 @@ public partial class HelpBuilder : IHelpBuilder
     private const string Indent = "  ";
 
     private Dictionary<Symbol, Customization>? _customizationsBySymbol;
-    private Func<HelpContext<HelpBuilder>, IEnumerable<Func<HelpContext<HelpBuilder>, bool>>>? _getLayout;
+    private Func<HelpContext, IEnumerable<Func<HelpContext, bool>>>? _getLayout;
 
     /// <param name="maxWidth">The maximum width in characters after which help output is wrapped.</param>
     public HelpBuilder(int maxWidth = int.MaxValue)
@@ -28,9 +28,9 @@ public partial class HelpBuilder : IHelpBuilder
     /// <summary>
     /// The maximum width for which to format help output.
     /// </summary>
-    public int MaxWidth { get; }
+    public int MaxWidth { get; init; }
 
-    internal Action<HelpContext<HelpBuilder>>? OnCustomize { get; set; }
+    internal Action<HelpContext>? OnCustomize { get; set; }
 
     /// <summary>
     /// Customizes the help sections that will be displayed.
@@ -39,7 +39,7 @@ public partial class HelpBuilder : IHelpBuilder
     /// A delegate that returns the sections in the order in which they should be written.<br/>
     /// The section delegate should return false if the section is empty, true otherwise.
     /// </param>
-    public void CustomizeLayout(Func<HelpContext<HelpBuilder>, IEnumerable<Func<HelpContext<HelpBuilder>, bool>>> getLayout)
+    public void CustomizeLayout(Func<HelpContext, IEnumerable<Func<HelpContext, bool>>> getLayout)
     {
         _getLayout = getLayout ?? throw new ArgumentNullException(nameof(getLayout));
     }
@@ -52,9 +52,9 @@ public partial class HelpBuilder : IHelpBuilder
     /// <param name="secondColumnText">A delegate to display second help column (typically the description).</param>
     /// <param name="defaultValue">A delegate to display the default value for the symbol.</param>
     public void CustomizeSymbol(Symbol symbol,
-        Func<HelpContext<HelpBuilder>, string?>? firstColumnText = null,
-        Func<HelpContext<HelpBuilder>, string?>? secondColumnText = null,
-        Func<HelpContext<HelpBuilder>, string?>? defaultValue = null)
+        Func<HelpContext, string?>? firstColumnText = null,
+        Func<HelpContext, string?>? secondColumnText = null,
+        Func<HelpContext, string?>? defaultValue = null)
     {
         if (symbol is null)
         {
@@ -86,7 +86,7 @@ public partial class HelpBuilder : IHelpBuilder
     /// <summary>
     /// Writes help output for the specified command.
     /// </summary>
-    protected virtual void Write(HelpContext<HelpBuilder> context)
+    public virtual void Write(HelpContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
@@ -108,14 +108,12 @@ public partial class HelpBuilder : IHelpBuilder
         }
     }
 
-    void IHelpBuilder.Write<T>(HelpContext<HelpBuilder> context) => Write(context);
-
     /// <summary>
     /// Writes help output for the specified command.
     /// </summary>
     public void Write(Command command, TextWriter writer)
     {
-        Write(new HelpContext<HelpBuilder>(this, command, writer));
+        Write(new HelpContext(/*this,*/ command, writer));
     }
 
     private string GetUsage(Command command)
@@ -124,18 +122,18 @@ public partial class HelpBuilder : IHelpBuilder
 
         IEnumerable<string> GetUsageParts()
         {
-            bool displayOptionTitle = false;
+            var displayOptionTitle = false;
 
-            IEnumerable<Command> parentCommands =
+            var parentCommands =
                 command
-                    .RecurseWhileNotNull(c => c.Parents.OfType<Command>().FirstOrDefault())
+                    .RecurseWhileNotNull(static c => c.Parents.OfType<Command>().FirstOrDefault())
                     .Reverse();
 
             foreach (var parentCommand in parentCommands)
             {
                 if (!displayOptionTitle)
                 {
-                    displayOptionTitle = parentCommand.Options.Any(x => x.Recursive && !x.Hidden);
+                    displayOptionTitle = parentCommand.Options.Any(static x => x is { Recursive: true, Hidden: false });
                 }
 
                 yield return parentCommand.Name;
@@ -146,14 +144,14 @@ public partial class HelpBuilder : IHelpBuilder
                 }
             }
 
-            var hasCommandWithHelp = command.Subcommands.Any(x => !x.Hidden);
+            var hasCommandWithHelp = command.Subcommands.Any(static x => !x.Hidden);
 
             if (hasCommandWithHelp)
             {
                 yield return LocalizationResources.HelpUsageCommand();
             }
 
-            displayOptionTitle = displayOptionTitle || (command.Options.Any(x => !x.Hidden));
+            displayOptionTitle = displayOptionTitle || (command.Options.Any(static x => !x.Hidden));
 
             if (displayOptionTitle)
             {
@@ -167,17 +165,17 @@ public partial class HelpBuilder : IHelpBuilder
         }
     }
 
-    private IEnumerable<TwoColumnHelpRow> GetCommandArgumentRows(Command command, HelpContext<HelpBuilder> context) =>
+    private IEnumerable<TwoColumnHelpRow> GetCommandArgumentRows(Command command, HelpContext context) =>
         command
-            .RecurseWhileNotNull(c => c.Parents.OfType<Command>().FirstOrDefault())
+            .RecurseWhileNotNull(static c => c.Parents.OfType<Command>().FirstOrDefault())
             .Reverse()
-            .SelectMany(cmd => cmd.Arguments.Where(a => !a.Hidden))
+            .SelectMany(static cmd => cmd.Arguments.Where(static a => !a.Hidden))
             .Select(a => GetTwoColumnRow(a, context))
             .Distinct();
 
-    private bool WriteSubcommands(HelpContext<HelpBuilder> context)
+    private bool WriteSubcommands(HelpContext context)
     {
-        var subcommands = context.Command.Subcommands.Where(x => !x.Hidden).Select(x => GetTwoColumnRow(x, context)).ToArray();
+        var subcommands = context.Command.Subcommands.Where(static x => !x.Hidden).Select(x => GetTwoColumnRow(x, context)).ToArray();
         if (subcommands.Length > 0)
         {
             WriteHeading(LocalizationResources.HelpCommandsTitle(), null, context.Output);
@@ -187,7 +185,7 @@ public partial class HelpBuilder : IHelpBuilder
         return false;
     }
 
-    private bool WriteAdditionalArguments(HelpContext<HelpBuilder> context)
+    private bool WriteAdditionalArguments(HelpContext context)
     {
         if (!context.Command.TreatUnmatchedTokensAsErrors)
         {
@@ -221,7 +219,7 @@ public partial class HelpBuilder : IHelpBuilder
     /// </summary>
     /// <param name="items">The help items to write out in columns.</param>
     /// <param name="context">The help context.</param>
-    public void WriteColumns(IReadOnlyList<TwoColumnHelpRow> items, HelpContext<HelpBuilder> context)
+    public void WriteColumns(IReadOnlyList<TwoColumnHelpRow> items, HelpContext context)
     {
         if (items.Count == 0)
         {
@@ -247,16 +245,16 @@ public partial class HelpBuilder : IHelpBuilder
         for (var i = 0; i < items.Count; i++)
         {
             var helpItem = items[i];
-            IEnumerable<string> firstColumnParts = WrapText(helpItem.FirstColumnText, firstColumnWidth);
-            IEnumerable<string> secondColumnParts = WrapText(helpItem.SecondColumnText, secondColumnWidth);
+            var firstColumnParts = WrapText(helpItem.FirstColumnText, firstColumnWidth);
+            var secondColumnParts = WrapText(helpItem.SecondColumnText, secondColumnWidth);
 
             foreach (var (first, second) in ZipWithEmpty(firstColumnParts, secondColumnParts))
             {
                 context.Output.Write($"{Indent}{first}");
                 if (!string.IsNullOrWhiteSpace(second))
                 {
-                    int padSize = firstColumnWidth - first.Length;
-                    string padding = "";
+                    var padSize = firstColumnWidth - first.Length;
+                    var padding = "";
                     if (padSize > 0)
                     {
                         padding = new string(' ', padSize);
@@ -342,11 +340,11 @@ public partial class HelpBuilder : IHelpBuilder
             argument.Arity.MinimumNumberOfValues == 0;
     }
 
-    private IEnumerable<Func<HelpContext<HelpBuilder>, bool>> GetLayout(HelpContext<HelpBuilder> context)
+    public IEnumerable<Func<HelpContext, bool>> GetLayout(HelpContext context)
     {
         if (_getLayout is null)
         {
-            _getLayout = _ => Default.GetLayout();
+            _getLayout = static _ => Default.GetLayout();
         }
         return _getLayout(context);
     }
@@ -409,7 +407,7 @@ public partial class HelpBuilder : IHelpBuilder
     /// <param name="context">The help context.</param>
     public TwoColumnHelpRow GetTwoColumnRow(
         Symbol symbol,
-        HelpContext<HelpBuilder> context)
+        HelpContext context)
     {
         if (symbol is null)
         {
@@ -503,7 +501,7 @@ public partial class HelpBuilder : IHelpBuilder
         Symbol parent,
         Symbol parameter,
         bool displayArgumentName,
-        HelpContext<HelpBuilder> context)
+        HelpContext context)
     {
         string? displayedDefaultValue = null;
 
@@ -535,12 +533,12 @@ public partial class HelpBuilder : IHelpBuilder
     }
 
     private sealed class Customization(
-        Func<HelpContext<HelpBuilder>, string?>? getFirstColumn,
-        Func<HelpContext<HelpBuilder>, string?>? getSecondColumn,
-        Func<HelpContext<HelpBuilder>, string?>? getDefaultValue)
+        Func<HelpContext, string?>? getFirstColumn,
+        Func<HelpContext, string?>? getSecondColumn,
+        Func<HelpContext, string?>? getDefaultValue)
     {
-        public Func<HelpContext<HelpBuilder>, string?>? GetFirstColumn { get; } = getFirstColumn;
-        public Func<HelpContext<HelpBuilder>, string?>? GetSecondColumn { get; } = getSecondColumn;
-        public Func<HelpContext<HelpBuilder>, string?>? GetDefaultValue { get; } = getDefaultValue;
+        public Func<HelpContext, string?>? GetFirstColumn { get; } = getFirstColumn;
+        public Func<HelpContext, string?>? GetSecondColumn { get; } = getSecondColumn;
+        public Func<HelpContext, string?>? GetDefaultValue { get; } = getDefaultValue;
     }
 }
