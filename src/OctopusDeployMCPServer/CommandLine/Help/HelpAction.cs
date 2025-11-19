@@ -4,7 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace OctopusDeployMCPServer.CommandLine.Help;
 
-public sealed class HelpAction<T> : SynchronousCommandLineAction where T : IHelpBuilder, new()
+public sealed class HelpAction : SynchronousCommandLineAction
 {
     /// <summary>
     /// The maximum width in characters after which help output is wrapped.
@@ -45,9 +45,9 @@ public sealed class HelpAction<T> : SynchronousCommandLineAction where T : IHelp
     /// Specifies an <see cref="Builder"/> to be used to format help output when help is requested.
     /// </summary>
     [field: AllowNull, MaybeNull]
-    public T Builder
+    public HelpBuilder Builder
     {
-        get => field ??= new T() { MaxWidth = MaxWidth };
+        get => field ??= new { MaxWidth };
         set => field = value ?? throw new ArgumentNullException(nameof(value));
     }
 
@@ -56,7 +56,7 @@ public sealed class HelpAction<T> : SynchronousCommandLineAction where T : IHelp
     {
         var output = parseResult.InvocationConfiguration.Output;
 
-        var helpContext = new HelpContext<T>(Builder,
+        var helpContext = new HelpContext(/*Builder,*/
             parseResult.CommandResult.Command,
             output);
 

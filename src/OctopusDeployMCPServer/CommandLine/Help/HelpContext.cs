@@ -1,7 +1,4 @@
-using System;
-using System.Collections.Generic;
 using System.CommandLine;
-using System.Text;
 
 namespace OctopusDeployMCPServer.CommandLine.Help;
 
@@ -37,4 +34,18 @@ public class HelpContext
     /// A text writer to write output to.
     /// </summary>
     public TextWriter Output { get; }
+}
+
+public class HelpContextEx(Command command, TextWriter output, int indent = 2, int maxWidth = -1)
+{
+    // indent sets initial indentation.
+    // maxWidth overrides width of output
+
+    public Command Command { get; init; } = command;
+
+    public TextWriter Output { get; init; } = output;
+
+    public int Indentation { get; init; } = indent;
+
+    public int MaxWidth { get; init; } = maxWidth;
 }

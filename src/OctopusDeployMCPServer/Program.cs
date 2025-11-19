@@ -50,42 +50,42 @@ internal static partial class Program
                 ])
                 .UseHelp(static context =>
                 {
-                    //context.Command.Options
-                    //    .Where(static o => o is { Hidden: false, Name: not ("--help" or "--version") })
-                    //    .ToList()
-                    //    .ForEach(o =>
-                    //    {
-                    //        switch (o.Name)
-                    //        {
-                    //            default:
-                    //                context.HelpBuilder.CustomizeSymbol(
-                    //                    o,
-                    //                    firstColumnText: _ => HelpBuilder.Default.GetOptionUsageLabel(o),
-                    //                    secondColumnText: _ => $"{o.Description}{WriteOptionality(o)}",
-                    //                    defaultValue: _ => o.HasDefaultValue ? o.GetDefaultValue()?.ToString() ?? string.Empty : string.Empty
-                    //                );
+                    context.Command.Options
+                        .Where(static o => o is { Hidden: false, Name: not ("--help" or "--version") })
+                        .ToList()
+                        .ForEach(o =>
+                        {
+                            switch (o.Name)
+                            {
+                                default:
+                                    context.HelpBuilder.CustomizeSymbol(
+                                        o,
+                                        firstColumnText: _ => HelpBuilder.Default.GetOptionUsageLabel(o),
+                                        secondColumnText: _ => $"{o.Description}{WriteOptionality(o)}",
+                                        defaultValue: _ => o.HasDefaultValue ? o.GetDefaultValue()?.ToString() ?? string.Empty : string.Empty
+                                    );
 
-                    //                break;
-                    //        }
-                    //    });
+                                    break;
+                            }
+                        });
 
                     // Set up new help sections to be used in a new help layout.
-                    //public static Func<HelpContext, bool> UsageSection() =>
-                    //    static ctx =>
-                    //    {
-                    //        ctx.HelpBuilder.WriteHeading
-                    //    };
+                    public static Func<HelpContext, bool> UsageSection() =>
+                        static ctx =>
+                        {
+                            ctx.HelpBuilder.WriteHeading
+                        };
 
 
-                    //context.HelpBuilder.CustomizeLayout(static _ =>
-                    //    HelpBuilder.Default
-                    //        .GetLayout()
-                    //        .Prepend(static hc =>
-                    //        {
-                    //            hc.Output.WriteLine($"{ProgramNameAndVersion} - {Assembly.GetCustomAttribute<AssemblyTitleAttribute>()!.Title}");
-                    //            return true;
-                    //        })
-                    //);
+                    context.HelpBuilder.CustomizeLayout(static _ =>
+                        HelpBuilder.Default
+                            .GetLayout()
+                            .Prepend(static hc =>
+                            {
+                                hc.Output.WriteLine($"{ProgramNameAndVersion} - {Assembly.GetCustomAttribute<AssemblyTitleAttribute>()!.Title}");
+                                return true;
+                            })
+                    );
 
                     return;
 
